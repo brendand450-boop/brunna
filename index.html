@@ -11,15 +11,21 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <style>
+  @font-face{font-family:"Inter";src:url(fonts/inter-400.woff) format("woff");font-weight:400;font-display:swap}
+  @font-face{font-family:"Inter";src:url(fonts/inter-500.woff) format("woff");font-weight:500;font-display:swap}
+  @font-face{font-family:"Inter";src:url(fonts/inter-600.woff) format("woff");font-weight:600;font-display:swap}
+  @font-face{font-family:"Inter Display";src:url(fonts/display-500.woff) format("woff");font-weight:500;font-display:swap}
+  @font-face{font-family:"Inter Display";src:url(fonts/display-600.woff) format("woff");font-weight:600;font-display:swap}
+  @font-face{font-family:"Inter Display";src:url(fonts/display-700.woff) format("woff");font-weight:700;font-display:swap}
   :root{
     --bg:#0b0b0c; --s1:#151517; --s2:#1e1e21; --s3:#29292d; --line:#2c2c31;
     --text:#f4f4f2; --mute:#8d8d93; --dim:#5d5d63;
     --lime:#d4ff3a; --lime-ink:#0b0b0c; --coral:#ff5a36; --teal:#4fd1b0; --grey:#55555b;
-    --display:"Space Grotesk", -apple-system, sans-serif;
+    --display:"Inter Display", -apple-system, sans-serif;
     --body:"Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     --nav-h:64px;
   }
@@ -339,7 +345,7 @@ const PLAN = [
    tmp:{label:"3 × 6 min", n:3, time:360, pace:253, lo:248, hi:258, rec:90, why:"Volume drops, pace nudges up. Should feel controlled. Do this one by Thursday 10th at the latest."}},
   {w:7, dates:"14–19 Dec", focus:"Race week. One short sharp session on Tuesday, easy running after, race Saturday.", race:true,
    int:{label:"5 × 400 m", n:5, dist:400, pace:230, lo:225, hi:235, rec:90, why:"Tuesday 15th. Leg speed, not fitness: you can't gain fitness this week. Thursday: 20 min easy plus 4 strides."},
-   tmp:{label:"Race 5K · Sun 20 / Mon 21 Dec", n:1, dist:5000, pace:239, lo:236, hi:240, rec:0, race:true, warm:2000, cool:1000, why:"Go out at 4:00 for km 1 (not faster), hold 3:58–4:00 through km 4, then empty it. If week 6's race sim faded, go out at 4:03 instead."}}
+   tmp:{label:"Race 5K · rescheduled", n:1, dist:5000, pace:239, lo:236, hi:240, rec:0, race:true, warm:2000, cool:1000, why:"Go out at 4:00 for km 1 (not faster), hold 3:58–4:00 through km 4, then empty it. If week 6's race sim faded, go out at 4:03 instead."}}
 ];
 
 const fmt = s => { s = Math.round(s); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
@@ -392,7 +398,7 @@ function renderToday5k(){
   $("pill").textContent = "Week " + wk + " · " + PHASES[wk];
   const today = new Date(); today.setHours(0,0,0,0);
   const days = Math.round((RACE_DATE - today)/864e5);
-  $("weeksLeft").textContent = days > 1 ? days + " days to race · Sun 20 / Mon 21 Dec" : days === 1 ? "Race tomorrow" : days === 0 ? "Race day!" : "Race done";
+  $("weeksLeft").textContent = days > 1 ? days + " days to race · Sun 20 / Mon 21 Dec" : days === 1 ? "Race tomorrow" : days === 0 ? "Race day!" : (store["7-tmp"]?.done ? "Race done" : "Race rescheduled · date TBC");
   $("ringD").textContent = "of " + all.length + " sessions";
   $("hiSub").textContent = n ? `Week ${wk} of ${LAST} · ${PHASES[wk]} phase.` : "Block complete.";
   if (n){
@@ -643,13 +649,13 @@ document.querySelectorAll(".chip").forEach(c => c.onclick = () => {
 
 /* ---------- BLOCKS ---------- */
 const TODAY0 = (() => { const d = new Date(); d.setHours(0,0,0,0); return d; })();
-const done5k = () => !!store["7-tmp"]?.done || TODAY0 > RACE_DATE;
+const done5k = () => !!store["7-tmp"]?.done;
 const EASY_START = new Date(2026, 11, 21);
 const ER = (km, lo, hi, t, d) => ({km, lo, hi, t, d});
 const TRAVEL = " Travelling? One run is fine some weeks. Don't make it up later.";
 const EASY = [
   {w:1, start:new Date(2026,11,21), dates:"21–27 Dec", focus:"Recovery after the race. Both runs easy. Enjoy Christmas.", runs:[
-    ER(5,330,350,"Recovery jog","5 km very easy. Your legs will still be tired from Saturday."),
+    ER(5,330,350,"Recovery jog","5 km very easy. Your legs will still be tired from the race."),
     ER(6,320,340,"Easy run","6 km, conversational. No strides yet.")]},
   {w:2, start:new Date(2026,11,28), dates:"28 Dec–3 Jan", focus:"Back to normal. One run gets a little speed in it.", runs:[
     ER(8,315,335,"Easy run","8 km, conversational."),
@@ -678,7 +684,7 @@ function judgeE(r, L){
 const easyAll = () => EASY.flatMap(p => p.runs.map((r,i) => ({p, r, i, id:"e"+p.w+"-"+(i+1)})));
 const easyWeekNow = () => { let c = EASY[0]; EASY.forEach(p => { if (p.start <= TODAY0) c = p; }); return c; };
 const nextEasy = () => { const wk = easyWeekNow().w; return easyAll().find(x => x.p.w >= wk && !store[x.id]?.done); };
-let blk = (store["7-tmp"]?.done || TODAY0 >= new Date(2026,11,22)) ? "easy" : "5k";
+let blk = store["7-tmp"]?.done ? "easy" : "5k";
 let ecur = easyWeekNow().w;
 
 function renderBlocks(){
