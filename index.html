@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="brunna">
+<title>brunna</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0c; --s1:#151517; --s2:#1e1e21; --s3:#29292d; --line:#2c2c31;
+    --text:#f4f4f2; --mute:#8d8d93; --dim:#5d5d63;
+    --lime:#d4ff3a; --lime-ink:#0b0b0c; --coral:#ff5a36; --teal:#4fd1b0; --grey:#55555b;
+    --display:"Space Grotesk", -apple-system, sans-serif;
+    --body:"Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --nav-h:64px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--body)}
+  body{padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + var(--nav-h) + 24px)}
+  .wrap{max-width:480px;margin:0 auto;padding:0 18px}
+
+  /* top bar */
+  .top{display:flex;align-items:center;justify-content:space-between;padding:6px 0 18px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .mark{width:34px;height:34px;border-radius:10px;background:var(--lime);display:grid;place-items:center;position:relative;overflow:hidden}
+  .mark span{font:700 22px/1 var(--display);color:var(--lime-ink);transform:skewX(-10deg);margin-left:3px}
+  .mark i{position:absolute;left:5px;height:2px;border-radius:2px;background:var(--lime-ink)}
+  .word{font:700 24px/1 var(--display);letter-spacing:-.03em}
+  .word em{font-style:normal;color:var(--lime)}
+  .pill{font:600 12px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;padding:8px 11px;border-radius:99px;background:var(--s2);color:var(--mute)}
+
+  .screen{display:none;animation:fade .25s ease}
+  .screen.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .eyebrow{font:600 12px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:22px 0 10px}
+  h1.big{font:700 34px/1.05 var(--display);letter-spacing:-.03em;margin:0 0 6px}
+  .lede{color:var(--mute);margin:0 0 18px}
+
+  /* hero */
+  .hero{background:var(--s1);border-radius:24px;padding:20px;display:flex;gap:18px;align-items:center;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(212,255,58,.18),transparent 70%)}
+  .ring{flex:0 0 108px;height:108px;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .ring .c b{font:700 26px/1 var(--display);display:block}
+  .ring .c span{font-size:11px;color:var(--mute)}
+  .goal b{font:700 30px/1 var(--display);letter-spacing:-.02em;display:block}
+  .goal .k{font-size:13px;color:var(--mute);margin-top:6px}
+  .goal .k strong{color:var(--lime);font-weight:600}
+
+  .next{margin-top:14px;background:var(--lime);color:var(--lime-ink);border-radius:20px;padding:18px 18px 16px;cursor:pointer}
+  .next .l{font:600 11px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+  .next h3{font:700 24px/1.1 var(--display);letter-spacing:-.02em;margin:8px 0 4px}
+  .next .m{font-size:14px;opacity:.75}
+  .next .go{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font:600 14px var(--display)}
+  .next .go i{width:34px;height:34px;border-radius:50%;background:var(--lime-ink);color:var(--lime);display:grid;place-items:center;font-style:normal}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .stat{background:var(--s1);border-radius:16px;padding:14px 12px}
+  .stat b{font:600 20px/1 var(--display);display:block}
+  .stat span{font-size:12px;color:var(--mute)}
+
+  /* week strip */
+  .weeks{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 14px;padding:2px 18px 4px;scrollbar-width:none}
+  .weeks::-webkit-scrollbar{display:none}
+  .wk{flex:0 0 auto;width:56px;padding:10px 0 8px;border-radius:16px;background:var(--s1);text-align:center;cursor:pointer;border:1px solid transparent}
+  .wk small{font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+  .wk b{display:block;font:700 20px/1.1 var(--display);margin:2px 0 4px}
+  .wk .d{display:flex;gap:4px;justify-content:center}
+  .wk .d i{width:6px;height:6px;border-radius:50%;background:var(--s3)}
+  .wk .d i.y{background:var(--lime)}
+  .wk.on{background:var(--text);color:var(--bg)}
+  .wk.on small{color:#555}
+  .wk.on .d i{background:#ccc}.wk.on .d i.y{background:var(--bg)}
+  .wk.race b{color:var(--coral)} .wk.on.race b{color:var(--coral)}
+
+  .phase{background:var(--s1);border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:14px;color:var(--mute)}
+  .phase b{color:var(--text);font-family:var(--display);font-weight:600}
+
+  /* session cards */
+  .card{background:var(--s1);border-radius:24px;padding:18px;margin-bottom:14px}
+  .tag{display:inline-block;font:600 11px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;padding:6px 9px;border-radius:99px;background:var(--s3);color:var(--mute)}
+  .tag.race{background:var(--coral);color:#fff}
+  .card h2{font:700 24px/1.1 var(--display);letter-spacing:-.02em;margin:12px 0 2px}
+  .card .pace{color:var(--lime);font:600 15px var(--display)}
+  .card.racecard .pace{color:var(--coral)}
+  .bars{display:flex;align-items:flex-end;gap:3px;height:58px;margin:16px 0 14px}
+  .bars div{border-radius:4px}
+  .ov{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .ov div{background:var(--s2);border-radius:14px;padding:12px}
+  .ov b{font:600 22px/1 var(--display);display:block}
+  .ov span{font-size:12px;color:var(--mute)}
+  .step{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+  .step:first-child{border-top:0}
+  .dot{flex:0 0 10px;height:10px;border-radius:50%;margin-top:6px}
+  .step .t{font:600 15px var(--display)}
+  .step .m{font-size:13px;color:var(--mute)}
+  .steps{background:var(--s2);border-radius:16px;padding:4px 14px}
+  .rep{margin:2px -6px;padding:2px 6px 0;border-radius:12px;background:var(--s3)}
+  .rep .x{font:700 12px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--lime);padding:10px 0 0}
+  .rep .step{border-color:#38383d}
+  .rep .x + .step{border-top:0}
+  .why{font-size:13px;color:var(--mute);margin:12px 2px 0}
+
+  .log{margin-top:14px}
+  .field{display:flex;align-items:center;justify-content:space-between;background:var(--s2);border-radius:14px;padding:4px 6px 4px 14px;margin-bottom:8px}
+  .field label{font-size:13px;color:var(--mute)}
+  .field input{width:110px;background:transparent;border:0;color:var(--text);font:600 18px var(--display);text-align:right;padding:10px 8px;outline:none}
+  .rpe{display:flex;gap:4px;padding:6px 0}
+  .rpe button{width:24px;height:30px;border-radius:8px;border:0;background:var(--s3);color:var(--mute);font:600 12px var(--display);cursor:pointer;padding:0}
+  .rpe button.on{background:var(--lime);color:var(--lime-ink)}
+  .verdict{font-size:13px;margin:6px 2px 10px;min-height:1px}
+  .verdict.ok{color:var(--lime)} .verdict.warn{color:#ffb547} .verdict.bad{color:var(--coral)}
+  .done{width:100%;padding:15px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--text);font:600 16px var(--display);cursor:pointer}
+  .done.yes{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+
+  /* log list */
+  .entry{display:flex;align-items:center;gap:14px;background:var(--s1);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+  .entry .w{flex:0 0 42px;height:42px;border-radius:12px;background:var(--s2);display:grid;place-items:center;font:700 15px var(--display)}
+  .entry .i{flex:1;min-width:0}
+  .entry .i b{font:600 15px var(--display);display:block}
+  .entry .i span{font-size:12px;color:var(--mute)}
+  .entry .p{text-align:right;font:600 18px var(--display)}
+  .entry .p small{display:block;font:500 11px var(--body);color:var(--mute)}
+  .empty{background:var(--s1);border-radius:18px;padding:28px 20px;text-align:center;color:var(--mute)}
+  .empty b{display:block;font:600 18px var(--display);color:var(--text);margin-bottom:4px}
+
+  /* progress */
+  .grid{display:grid;grid-template-columns:44px repeat(5,1fr);gap:6px;align-items:stretch}
+  .grid .rh{font:600 11px var(--display);color:var(--mute);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center}
+  .grid .ch{font:700 13px var(--display);color:var(--mute);text-align:center;padding-bottom:2px}
+  .cell{background:var(--s1);border-radius:12px;padding:8px 6px 6px;cursor:pointer;border:1.5px solid transparent;display:flex;flex-direction:column;gap:6px}
+  .cell.next{border-color:var(--lime)}
+  .mini{display:flex;align-items:flex-end;gap:1px;height:22px}
+  .mini div{border-radius:2px}
+  .cell .st{font:700 11px var(--display);text-align:center;border-radius:6px;padding:3px 0}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 2px 0;font-size:12px;color:var(--mute)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .chart{background:var(--s1);border-radius:18px;padding:14px 12px 10px}
+  .chart .read{font-size:13px;color:var(--mute);min-height:18px;margin:0 4px 6px}
+  .chart .read b{color:var(--text);font-family:var(--display)}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart .key{display:flex;gap:14px;font-size:12px;color:var(--mute);margin:6px 4px 0}
+  .chart .key svg{display:inline;width:22px;height:8px;vertical-align:middle;margin-right:4px}
+
+  /* races */
+  .chips{display:flex;gap:8px;margin:0 0 14px}
+  .chip{padding:9px 14px;border-radius:99px;background:var(--s1);color:var(--mute);font:600 13px var(--display);border:0;cursor:pointer}
+  .chip.on{background:var(--text);color:var(--bg)}
+  .soon{background:var(--s1);border:1.5px solid var(--lime);border-radius:18px;padding:14px 16px;margin-bottom:6px;font-size:14px;color:var(--mute)}
+  .soon b{color:var(--text);font-family:var(--display)}
+  .soon ul{margin:8px 0 0;padding-left:18px}
+  .soon li{margin:4px 0}
+  .country{font:700 18px var(--display);margin:22px 2px 8px;display:flex;align-items:center;gap:8px}
+  .race{display:flex;align-items:center;gap:12px;background:var(--s1);border-radius:16px;padding:12px 14px;margin-bottom:8px;text-decoration:none;color:inherit}
+  .race .mo{flex:0 0 46px;text-align:center;font:700 12px/1.2 var(--display);color:var(--mute);text-transform:uppercase}
+  .race .mo b{display:block;font-size:17px;color:var(--text)}
+  .race .i{flex:1;min-width:0}
+  .race .i b{font:600 15px var(--display)}
+  .race .i span{display:block;font-size:12px;color:var(--mute)}
+  .race .star{color:var(--lime)}
+  .ent{flex:0 0 auto;font:700 10px var(--display);letter-spacing:.04em;text-transform:uppercase;padding:5px 7px;border-radius:7px;text-align:center;max-width:84px;line-height:1.2}
+  .ent.open{background:var(--lime);color:var(--lime-ink)}
+  .ent.fast{background:#ffb547;color:#000}
+  .ent.hard{background:var(--coral);color:#fff}
+  .ent.check{background:var(--s3);color:var(--mute)}
+  .race .go{color:var(--dim);font-size:18px}
+
+  /* guide */
+  .rule{background:var(--s1);border-radius:18px;padding:16px;margin-bottom:10px;display:flex;gap:14px}
+  .rule .ic{flex:0 0 36px;height:36px;border-radius:12px;display:grid;place-items:center;font:700 16px var(--display)}
+  .rule b{font:600 16px var(--display);display:block;margin-bottom:2px}
+  .rule p{margin:0;font-size:14px;color:var(--mute)}
+  .tbl{width:100%;border-collapse:collapse;background:var(--s1);border-radius:18px;overflow:hidden;font-size:13px}
+  .tbl td,.tbl th{padding:12px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl th{color:var(--mute);font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase}
+  .tbl td:first-child{font:700 15px var(--display);color:var(--lime)}
+  .note{background:var(--s1);border-radius:18px;padding:16px;color:var(--mute);font-size:14px;margin-top:10px}
+
+  /* blocks */
+  .blocks{display:flex;gap:8px;margin:-6px -18px 16px;padding:0 18px;overflow-x:auto;scrollbar-width:none}
+  .blocks::-webkit-scrollbar{display:none}
+  .bk{flex:0 0 auto;padding:9px 14px;border-radius:99px;background:var(--s1);color:var(--mute);font:600 13px var(--display);border:0;cursor:pointer;white-space:nowrap}
+  .bk.on{background:var(--text);color:var(--bg)}
+  .bk small{font:500 11px var(--body);opacity:.7;margin-left:6px}
+  .pastb{background:var(--s1);border-radius:18px;padding:14px 16px;margin-bottom:10px;display:flex;gap:14px;align-items:center;cursor:pointer}
+  .pastb .ic{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center;font:700 14px var(--display)}
+  .pastb .i{flex:1;min-width:0}
+  .pastb .i b{font:600 16px var(--display);display:block}
+  .pastb .i span{font-size:12px;color:var(--mute)}
+  .pastb .r{text-align:right;font:600 18px var(--display)}
+  .pastb .r small{display:block;font:500 11px var(--body);color:var(--mute)}
+
+  /* bottom nav */
+  nav{position:fixed;left:0;right:0;bottom:0;background:rgba(11,11,12,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+  nav .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav-h)}
+  nav button{background:none;border:0;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 11px var(--display);letter-spacing:.04em;cursor:pointer}
+  nav button svg{width:22px;height:22px}
+  nav button.on{color:var(--lime)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="mark"><i style="top:11px;width:7px"></i><i style="top:16px;width:5px"></i><i style="top:21px;width:7px"></i><span>b</span></div>
+      <div class="word">brunna<em>.</em></div>
+    </div>
+    <div class="pill" id="pill">Week 3</div>
+  </div>
+  <div class="blocks" id="blocks"></div>
+
+  <!-- TODAY -->
+  <section class="screen on" id="s-today">
+    <h1 class="big" id="hi">Let's go sub-20.</h1>
+    <p class="lede" id="hiSub"></p>
+    <div class="hero">
+      <div class="ring">
+        <svg width="108" height="108" viewBox="0 0 108 108">
+          <circle cx="54" cy="54" r="46" fill="none" stroke="#29292d" stroke-width="10"/>
+          <circle id="arc" cx="54" cy="54" r="46" fill="none" stroke="#d4ff3a" stroke-width="10" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/>
+        </svg>
+        <div class="c"><div><b id="ringN">0</b><span id="ringD">of 10 sessions</span></div></div>
+      </div>
+      <div class="goal">
+        <b id="goalB">19:59</b>
+        <div class="k" id="goalK">Goal 5K · <strong>3:59/km</strong></div>
+        <div class="k" id="weeksLeft"></div>
+      </div>
+    </div>
+    <div class="next" id="next"></div>
+    <div class="stats">
+      <div class="stat"><b id="stKm">0</b><span id="stL1">quality km</span></div>
+      <div class="stat"><b id="stHit">0</b><span id="stL2">targets hit</span></div>
+      <div class="stat"><b id="stBest">–</b><span id="stL3">best rep pace</span></div>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="screen" id="s-plan">
+    <div class="weeks" id="weeks"></div>
+    <div class="phase" id="phase"></div>
+    <div id="sessions"></div>
+  </section>
+
+  <!-- LOG -->
+  <section class="screen" id="s-log">
+    <h1 class="big">Progress</h1>
+    <div class="eyebrow" style="margin-top:14px">Your blocks</div>
+    <div id="pastBlocks"></div>
+    <div class="eyebrow" id="p5head">Sub-20 5K block</div>
+    <p class="lede">Target vs what you actually ran. Higher on the chart = faster. Tap a point for details.</p>
+    <div class="grid" id="grid"></div>
+    <div class="legend"><span><i style="background:var(--lime)"></i>✓ Hit</span><span><i style="background:#ffb547"></i>~ Scraped</span><span><i style="background:var(--coral)"></i>↺ Missed</span><span><i style="background:var(--s3)"></i>Upcoming</span></div>
+    <div class="eyebrow">Interval pace</div>
+    <div class="chart" id="chInt"></div>
+    <div class="eyebrow">Tempo pace</div>
+    <div class="chart" id="chTmp"></div>
+    <div class="eyebrow">Every session</div>
+    <div id="logList"></div>
+  </section>
+
+  <!-- RACES -->
+  <section class="screen" id="s-races">
+    <h1 class="big">2027 marathons</h1>
+    <p class="lede">UK & Western Europe. Tap a race to open its site. Badges show how hard it is to get in, as of Dec 2026. Grey = not checked, so look before you plan around it.</p>
+    <div class="soon"><b>Entry windows coming up</b>
+      <ul>
+        <li><b>Amsterdam: you're in!</b> Sunday 31 October 2027.</li>
+        <li><b>Valencia</b> ballot expected in the second half of December.</li>
+        <li><b>Paris</b> official bib resale from 15 Dec.</li>
+        <li><b>Médoc</b> usually opens in spring and sells out in weeks.</li>
+      </ul>
+    </div>
+    <div class="legend" style="margin:10px 2px 16px"><span><i style="background:var(--lime)"></i>Open</span><span><i style="background:#ffb547"></i>Sells out fast</span><span><i style="background:var(--coral)"></i>Ballot / sold out</span><span><i style="background:var(--s3)"></i>Not checked</span></div>
+    <div class="chips"><button class="chip on" data-f="mj">May–Jun</button><button class="chip" data-f="h2">Jul–Dec</button><button class="chip" data-f="all">All year</button></div>
+    <div id="raceList"></div>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="screen" id="s-guide">
+    <h1 class="big">How it works</h1>
+    <p class="lede">After each session, log your average rep pace and effort. brunna tells you what to do next week.</p>
+    <div class="rule"><div class="ic" style="background:var(--lime);color:var(--lime-ink)">✓</div><div><b>Hit it</b><p>All reps inside the pace range, effort 8/10 or under. Move on to next week as written.</p></div></div>
+    <div class="rule"><div class="ic" style="background:#ffb547;color:#000">~</div><div><b>Scraped it</b><p>Slightly slow, or effort 9–10. Keep next week's structure, but use this week's paces.</p></div></div>
+    <div class="rule"><div class="ic" style="background:var(--coral);color:#fff">↺</div><div><b>Missed it</b><p>Well off the range. Repeat the week. Don't chase pace on a bad day; the block rewards consistency.</p></div></div>
+    <div class="note">Intervals should feel controlled until the last rep. Tempos should feel comfortably hard: you could still say a short sentence. Every other run stays easy and conversational, plus one longer easy run (8–12 km). Keep an easy day between the two sessions.</div>
+    <div class="eyebrow">The block</div>
+    <table class="tbl" id="glance"></table>
+    <div class="eyebrow">Your data</div>
+    <div class="note" style="margin-top:0">Everything you log is saved on this phone. Back it up now and then, or use it to move your logs to another device.
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="done" id="expBtn" style="padding:12px">Export</button>
+        <button class="done" id="impBtn" style="padding:12px">Import</button>
+      </div>
+      <textarea id="dataBox" style="display:none;width:100%;height:120px;margin-top:10px;background:var(--s2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px ui-monospace,monospace"></textarea>
+      <button class="done" id="impGo" style="display:none;margin-top:8px;padding:12px">Load pasted data</button>
+      <div class="verdict" id="dataMsg"></div>
+    </div>
+  </section>
+</div>
+
+<nav><div class="in">
+  <button data-tab="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</button>
+  <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Plan</button>
+  <button data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 8-9M14 5h6v6"/></svg>Progress</button>
+  <button data-tab="races"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Races</button>
+  <button data-tab="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg>Guide</button>
+</div></nav>
+
+<script>
+const WU_PACE = 320, JOG_PACE = 300;
+const PHASES = {3:"Build",4:"Build",5:"Develop",6:"Sharpen",7:"Race"};
+const LAST = 7;
+const RACE_DATE = new Date(2026, 11, 21); // moved for weather: Sun 20 or Mon 21 Dec 2026
+const PLAN = [
+  {w:3, dates:"16–22 Nov", focus:"Your saved Garmin workouts. Done: intervals 4:15, tempo 4:25 (felt easy).",
+   int:{label:"5 × 800 m", n:5, dist:800, pace:255, lo:250, hi:260, rec:120, why:"Even pacing across all reps and heart rate fell. Good start."},
+   tmp:{label:"3 × 7 min", n:3, time:420, pace:270, lo:260, hi:280, rec:120, why:"Ran it at 4:25 and could talk in sentences, so the remaining tempos were moved 5 s/km quicker."}},
+  {w:4, dates:"23–29 Nov", focus:"More reps, 5 s quicker. Tempo gets longer with shorter rests.",
+   int:{label:"6 × 800 m", n:6, dist:800, pace:250, lo:245, hi:255, rec:120, why:"One extra rep and 5 s/km faster. Hold 4:10 even if the last reps feel easy."},
+   tmp:{label:"3 × 8 min", n:3, time:480, pace:262, lo:257, hi:267, rec:90, why:"24 min at threshold, rest cut to 90 s."}},
+  {w:5, dates:"30 Nov–6 Dec", focus:"The big week. 1 km reps close to race pace, and tempo moves to two longer blocks.",
+   int:{label:"5 × 1 km", n:5, dist:1000, pace:244, lo:240, hi:248, rec:120, why:"Reps stretch to 1 km at 4:04. Compressed block, so this is a bigger jump than originally planned: keep the first rep honest."},
+   tmp:{label:"2 × 12 min", n:2, time:720, pace:258, lo:253, hi:263, rec:60, why:"Same total as week 4 in two longer blocks, only 60 s jog between. Even pacing; don't start fast. Keep at least two easy days after the intervals."}},
+  {w:6, dates:"7–13 Dec", focus:"The decider. Race simulation on interval day tells you how to pace the race.",
+   int:{label:"5 × 1 km", n:5, dist:1000, pace:238, lo:234, hi:242, rec:90, why:"Goal pace (3:58) with only 90 s rest. Hold it for all five and sub-20 is on; fade on the last two and target ~20:15 instead."},
+   tmp:{label:"3 × 6 min", n:3, time:360, pace:253, lo:248, hi:258, rec:90, why:"Volume drops, pace nudges up. Should feel controlled. Do this one by Thursday 10th at the latest."}},
+  {w:7, dates:"14–19 Dec", focus:"Race week. One short sharp session on Tuesday, easy running after, race Saturday.", race:true,
+   int:{label:"5 × 400 m", n:5, dist:400, pace:230, lo:225, hi:235, rec:90, why:"Tuesday 15th. Leg speed, not fitness: you can't gain fitness this week. Thursday: 20 min easy plus 4 strides."},
+   tmp:{label:"Race 5K · Sun 20 / Mon 21 Dec", n:1, dist:5000, pace:239, lo:236, hi:240, rec:0, race:true, warm:2000, cool:1000, why:"Go out at 4:00 for km 1 (not faster), hold 3:58–4:00 through km 4, then empty it. If week 6's race sim faded, go out at 4:03 instead."}}
+];
+
+const fmt = s => { s = Math.round(s); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+const km = m => (m/1000).toFixed(1).replace(/\.0$/,"");
+const parsePace = str => { const m = /^\s*(\d{1,2})[:.](\d{2})\s*$/.exec(str||""); return m ? (+m[1])*60 + (+m[2]) : null; };
+const $ = id => document.getElementById(id);
+
+function totals(s){
+  const warm = s.warm ?? 1500, cool = s.cool ?? 1000;
+  const repDist = s.dist ?? s.time / s.pace * 1000;
+  const repTime = s.time ?? s.dist/1000 * s.pace;
+  let t = (warm+cool)/1000*WU_PACE + s.n*repTime, d = warm + cool + s.n*repDist;
+  if (s.rec){ t += s.n*s.rec; d += s.n*s.rec/JOG_PACE*1000; }
+  return {t, d, repDist, repTime, warm, cool};
+}
+
+let store = {};
+try { store = JSON.parse(localStorage.getItem("sub20") || "{}"); } catch(e){}
+// Results logged via chat — filled in only where nothing was entered on the device
+const SEED = {"3-int":{pace:"4:15", done:true}, "3-tmp":{pace:"4:25", done:true}, "4-int":{pace:"4:05", done:true}, "4-tmp":{pace:"4:20", done:true}, "5-int":{pace:"4:02", done:true}, "5-tmp":{pace:"4:19", done:true}, "6-tmp":{pace:"4:14", done:true}, "6-int":{pace:"4:01", done:true}, "7-int":{pace:"3:49", done:true}};
+for (const [k,v] of Object.entries(SEED)) { store[k] = Object.assign({}, v, store[k] || {}); if (!store[k].pace) store[k].pace = v.pace; }
+const save = () => { try { localStorage.setItem("sub20", JSON.stringify(store)); } catch(e){} };
+
+function judge(s, L){
+  const pv = parsePace(L?.pace), rpe = +L?.rpe || 0;
+  if (!pv) return null;
+  if (pv < s.lo - 5) return {c:"ok", t:"Faster than the range. Fine if it felt controlled, but stay in range next time.", hit:true};
+  if (pv <= s.hi && rpe <= 8) return {c:"ok", t:"Hit it. Progress next week as written.", hit:true};
+  if (pv <= s.hi + 5) return {c:"warn", t:"Scraped it. Next week's structure, this week's paces."};
+  return {c:"bad", t:"Missed. Repeat this week before moving on."};
+}
+
+const allSessions = () => PLAN.flatMap(p => [["int",p.int],["tmp",p.tmp]].map(([k,s]) => ({p,k,s,id:p.w+"-"+k})));
+const nextUp = () => allSessions().find(x => !store[x.id]?.done);
+
+let cur = (nextUp()?.p.w) || LAST;
+let tab = "today";
+
+/* ---------- TODAY ---------- */
+function renderToday5k(){
+  $("hi").textContent = "Let's go sub-20.";
+  $("goalB").textContent = "19:59";
+  $("goalK").innerHTML = "Goal 5K · <strong>3:59/km</strong>";
+  $("stL1").textContent = "quality km"; $("stL2").textContent = "targets hit"; $("stL3").textContent = "best rep pace";
+  const all = allSessions(), done = all.filter(x=>store[x.id]?.done);
+  $("ringN").textContent = done.length;
+  $("arc").setAttribute("stroke-dashoffset", 289 * (1 - done.length/all.length));
+  const n = nextUp();
+  const wk = n ? n.p.w : LAST;
+  $("pill").textContent = "Week " + wk + " · " + PHASES[wk];
+  const today = new Date(); today.setHours(0,0,0,0);
+  const days = Math.round((RACE_DATE - today)/864e5);
+  $("weeksLeft").textContent = days > 1 ? days + " days to race · Sun 20 / Mon 21 Dec" : days === 1 ? "Race tomorrow" : days === 0 ? "Race day!" : "Race done";
+  $("ringD").textContent = "of " + all.length + " sessions";
+  $("hiSub").textContent = n ? `Week ${wk} of ${LAST} · ${PHASES[wk]} phase.` : "Block complete.";
+  if (n){
+    const T = totals(n.s);
+    $("next").innerHTML = `<div class="l">Up next · ${n.s.race ? "Race day" : n.k==="int" ? "Intervals" : "Tempo"}</div>
+      <h3>${n.s.label} @ ${fmt(n.s.pace)}</h3>
+      <div class="m">${fmt(T.t)} · ${(T.d/1000).toFixed(1)} km total</div>
+      <div class="go"><span>Open session</span><i>→</i></div>`;
+    $("next").onclick = () => { cur = n.p.w; go("plan"); };
+  } else {
+    $("next").innerHTML = `<div class="l">Done</div><h3>Block complete.</h3><div class="m">Every session ticked off. Nice work.</div>`;
+    $("next").onclick = null;
+  }
+  let q = 0, hit = 0, best = null;
+  done.forEach(x => { q += x.s.n * totals(x.s).repDist; });
+  all.forEach(x => { const L = store[x.id]; const j = judge(x.s, L); if (j?.hit) hit++;
+    const pv = parsePace(L?.pace); if (pv && x.s.dist && (best===null || pv < best)) best = pv; });
+  $("stKm").textContent = (q/1000).toFixed(1);
+  $("stHit").textContent = hit;
+  $("stBest").textContent = best ? fmt(best) : "–";
+}
+
+/* ---------- PLAN ---------- */
+function renderWeeks(){
+  const el = $("weeks");
+  el.innerHTML = PLAN.map(p => {
+    const a = store[p.w+"-int"]?.done, b = store[p.w+"-tmp"]?.done;
+    return `<div class="wk ${p.w===cur?"on":""} ${p.race?"race":""}" data-w="${p.w}"><small>Wk</small><b>${p.w}</b><div class="d"><i class="${a?"y":""}"></i><i class="${b?"y":""}"></i></div></div>`;
+  }).join("");
+  el.querySelectorAll(".wk").forEach(b => b.onclick = () => { cur = +b.dataset.w; renderPlan(); });
+  const on = el.querySelector(".on"); if (on) el.scrollLeft = on.offsetLeft - el.clientWidth/2 + on.clientWidth/2;
+}
+
+function bars(s, T){
+  const out = [`<div style="background:var(--coral);height:22px;flex:${T.warm/1000*WU_PACE}"></div>`];
+  for (let i=0;i<s.n;i++){
+    out.push(`<div style="background:${s.race?"var(--coral)":"var(--lime)"};height:58px;flex:${T.repTime}"></div>`);
+    if (s.rec) out.push(`<div style="background:var(--grey);height:14px;flex:${s.rec}"></div>`);
+  }
+  out.push(`<div style="background:var(--teal);height:22px;flex:${T.cool/1000*WU_PACE}"></div>`);
+  return `<div class="bars">${out.join("")}</div>`;
+}
+const step = (c,t,m) => `<div class="step"><div class="dot" style="background:${c}"></div><div><div class="t">${t}</div><div class="m">${m}</div></div></div>`;
+
+function card(p, k, s){
+  const T = totals(s), id = p.w+"-"+k, L = store[id] || {};
+  const runC = s.race ? "var(--coral)" : "var(--lime)";
+  const repMain = s.dist ? `${km(s.dist)} km` : fmt(s.time);
+  const repEst = s.dist ? `${fmt(T.repTime)} est` : `≈ ${km(Math.round(T.repDist/100)*100)} km`;
+  const run = step(runC, s.race ? "Race" : "Run", `${repMain} · ${fmt(s.pace)}/km (${fmt(s.lo)}–${fmt(s.hi)}) · ${repEst}`);
+  const rec = s.rec ? step("var(--grey)", "Recover", `${fmt(s.rec)} jog · ≈ ${km(Math.round(s.rec/JOG_PACE*10)*100)} km`) : "";
+  const mid = s.n > 1 ? `<div class="rep"><div class="x">${s.n} times</div>${run}${rec}</div>` : run;
+  const rpeBtns = Array.from({length:10},(_,i)=>i+1).map(v=>`<button class="${+L.rpe===v?"on":""}" data-rpe="${v}" data-id="${id}">${v}</button>`).join("");
+  return `<div class="card ${s.race?"racecard":""}">
+    <span class="tag ${s.race?"race":""}">${s.race ? "Race day" : k==="int" ? "Session 1 · Intervals" : "Session 2 · Tempo"}</span>
+    <h2>${s.label}</h2><div class="pace">@ ${fmt(s.pace)} /km</div>
+    ${bars(s,T)}
+    <div class="ov"><div><b>${fmt(T.t)}</b><span>Est time</span></div><div><b>${(T.d/1000).toFixed(1)} km</b><span>Est distance</span></div></div>
+    <div class="steps">
+      ${step("var(--coral)","Warm up",`${km(T.warm)} km easy · ${fmt(T.warm/1000*WU_PACE)}`)}
+      ${mid}
+      ${step("var(--teal)","Cool down",`${km(T.cool)} km easy · ${fmt(T.cool/1000*WU_PACE)}`)}
+    </div>
+    <p class="why">${s.why}</p>
+    <div class="log">
+      <div class="field"><label>${s.race ? "Race avg pace" : "Avg rep pace"}</label><input inputmode="decimal" placeholder="${fmt(s.pace)}" data-id="${id}" value="${L.pace||""}"></div>
+      <div class="field"><label>Effort</label><div class="rpe">${rpeBtns}</div></div>
+      <div class="verdict" id="v-${id}"></div>
+      <button class="done ${L.done?"yes":""}" data-done="${id}">${L.done ? "✓ Completed" : "Mark complete"}</button>
+    </div>
+  </div>`;
+}
+
+function paintVerdict(id){
+  const x = allSessions().find(y=>y.id===id); const el = $("v-"+id); if (!el) return;
+  const j = judge(x.s, store[id]);
+  el.className = "verdict " + (j ? j.c : ""); el.textContent = j ? j.t : "";
+}
+
+function renderPlan5k(){
+  renderWeeks();
+  const p = PLAN.find(x=>x.w===cur);
+  $("phase").innerHTML = `<b>Week ${p.w} · ${PHASES[p.w]} · ${p.dates}.</b> ${p.focus}`;
+  $("sessions").innerHTML = card(p,"int",p.int) + card(p,"tmp",p.tmp);
+  [p.w+"-int", p.w+"-tmp"].forEach(paintVerdict);
+}
+
+/* ---------- LOG ---------- */
+const STC = {ok:["var(--lime)","var(--lime-ink)","✓"], warn:["#ffb547","#000","~"], bad:["var(--coral)","#fff","↺"]};
+function renderGrid(){
+  const nx = nextUp();
+  let h = `<div></div>` + PLAN.map(p=>`<div class="ch">W${p.w}</div>`).join("");
+  [["int","Int"],["tmp","Tempo"]].forEach(([k,lab]) => {
+    h += `<div class="rh">${lab}</div>`;
+    PLAN.forEach(p => {
+      const s = p[k], id = p.w+"-"+k, L = store[id]||{}, j = judge(s,L), T = totals(s);
+      const parts = [`<div style="background:var(--coral);height:7px;flex:${T.warm/1000*WU_PACE}"></div>`];
+      for (let i=0;i<s.n;i++){ parts.push(`<div style="background:${s.race?"var(--coral)":"var(--lime)"};height:22px;flex:${T.repTime}"></div>`); if (s.rec) parts.push(`<div style="background:var(--grey);height:5px;flex:${s.rec}"></div>`); }
+      parts.push(`<div style="background:var(--teal);height:7px;flex:${T.cool/1000*WU_PACE}"></div>`);
+      let st;
+      if (j) st = `<div class="st" style="background:${STC[j.c][0]};color:${STC[j.c][1]}">${STC[j.c][2]} ${L.pace}</div>`;
+      else if (L.done) st = `<div class="st" style="background:var(--s3);color:var(--text)">✓ done</div>`;
+      else st = `<div class="st" style="background:var(--s2);color:var(--mute)">${fmt(s.pace)}</div>`;
+      h += `<div class="cell ${nx&&nx.id===id?"next":""}" data-w="${p.w}">${`<div class="mini" style="opacity:${j||L.done?1:.45}">${parts.join("")}</div>`}${st}</div>`;
+    });
+  });
+  $("grid").innerHTML = h;
+  $("grid").querySelectorAll(".cell").forEach(c => c.onclick = () => { cur = +c.dataset.w; go("plan"); });
+}
+
+function paceChart(el, k, opts){
+  const pts = PLAN.filter(p => !p[k].race).map(p => ({w:p.w, label:p[k].label, t:p[k].pace, lo:p[k].lo, hi:p[k].hi, a:parsePace(store[p.w+"-"+k]?.pace)}));
+  const W=320, H=170, L=38, R=12, Tp=12, B=26;
+  const vals = pts.flatMap(p=>[p.lo,p.hi,p.a].filter(Boolean)).concat(opts.goal?[opts.goal]:[]);
+  let ymin = Math.floor((Math.min(...vals)-4)/5)*5, ymax = Math.ceil((Math.max(...vals)+4)/5)*5;
+  const x = i => L + (W-L-R) * (pts.length===1 ? .5 : i/(pts.length-1));
+  const y = v => Tp + (H-Tp-B) * (v - ymin)/(ymax - ymin); // faster (smaller) = higher
+  let g = "";
+  for (let v=ymin; v<=ymax; v+=5){ if ((v-ymin)%10) continue;
+    g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c2c31" stroke-width="1"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="#8d8d93">${fmt(v)}</text>`; }
+  pts.forEach((p,i)=> g += `<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="10" fill="#8d8d93">W${p.w}</text>`);
+  // target range band
+  const band = pts.map((p,i)=>`${x(i)},${y(p.lo)}`).join(" ") + " " + pts.slice().reverse().map((p,j)=>`${x(pts.length-1-j)},${y(p.hi)}`).join(" ");
+  g += `<polygon points="${band}" fill="rgba(141,141,147,.13)"/>`;
+  if (opts.goal){ g += `<line x1="${L}" x2="${W-R}" y1="${y(opts.goal)}" y2="${y(opts.goal)}" stroke="#ff5a36" stroke-width="1.5" stroke-dasharray="2 3"/><text x="${L+4}" y="${y(opts.goal)-5}" text-anchor="start" font-size="10" fill="#ff5a36">race pace ${fmt(opts.goal)}</text>`; }
+  g += `<polyline points="${pts.map((p,i)=>`${x(i)},${y(p.t)}`).join(" ")}" fill="none" stroke="#8d8d93" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>`;
+  const done = pts.map((p,i)=>({...p,i})).filter(p=>p.a);
+  if (done.length>1) g += `<polyline points="${done.map(p=>`${x(p.i)},${y(p.a)}`).join(" ")}" fill="none" stroke="#d4ff3a" stroke-width="2" stroke-linejoin="round"/>`;
+  done.forEach(p => g += `<circle cx="${x(p.i)}" cy="${y(p.a)}" r="5" fill="#d4ff3a" stroke="#151517" stroke-width="2"/>`);
+  pts.forEach((p,i)=> g += `<circle class="hit" data-i="${i}" cx="${x(i)}" cy="${y(p.a||p.t)}" r="18" fill="transparent" style="cursor:pointer"/>`);
+  el.innerHTML = `<div class="read">${done.length ? "Tap a week." : "Log a session to see your line appear."}</div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.name} pace by week, target vs actual">${g}</svg>
+    <div class="key"><span><svg viewBox="0 0 22 8"><line x1="0" x2="22" y1="4" y2="4" stroke="#8d8d93" stroke-width="2" stroke-dasharray="5 4"/></svg>Target (band = range)</span><span><svg viewBox="0 0 22 8"><line x1="0" x2="22" y1="4" y2="4" stroke="#d4ff3a" stroke-width="2"/><circle cx="11" cy="4" r="3" fill="#d4ff3a"/></svg>You</span></div>`;
+  el.querySelectorAll(".hit").forEach(c => c.onclick = () => {
+    const p = pts[+c.dataset.i];
+    const diff = p.a ? p.a - p.t : null;
+    el.querySelector(".read").innerHTML = `<b>W${p.w} · ${p.label}</b> · target ${fmt(p.t)}` + (p.a ? ` · you <b>${fmt(p.a)}</b> (${diff===0?"on target":Math.abs(diff)+" s "+(diff<0?"quicker":"slower")})` : " · not run yet");
+  });
+}
+
+function renderLog(){
+  renderPastBlocks();
+  renderGrid();
+  paceChart($("chInt"), "int", {name:"Interval", goal:239});
+  paceChart($("chTmp"), "tmp", {name:"Tempo"});
+  const rows = allSessions().filter(x => store[x.id]?.done || store[x.id]?.pace).reverse();
+  if (!rows.length){ $("logList").innerHTML = `<div class="empty"><b>Nothing logged yet</b>Finish a session, enter your average rep pace and tap Mark complete.</div>`; return; }
+  $("logList").innerHTML = rows.map(x => {
+    const L = store[x.id], j = judge(x.s, L);
+    const col = j ? ({ok:"var(--lime)",warn:"#ffb547",bad:"var(--coral)"})[j.c] : "var(--mute)";
+    return `<div class="entry"><div class="w">W${x.p.w}</div>
+      <div class="i"><b>${x.s.label}</b><span>Target ${fmt(x.s.pace)}${L.rpe?` · effort ${L.rpe}/10`:""}${L.done?"":" · not marked done"}</span></div>
+      <div class="p" style="color:${col}">${L.pace || "–"}<small>${j ? (j.c==="ok"?"hit":j.c==="warn"?"scraped":"missed") : "no pace"}</small></div></div>`;
+  }).join("");
+}
+
+/* ---------- GUIDE ---------- */
+$("glance").innerHTML = `<tr><th>Wk</th><th>Intervals</th><th>Tempo</th></tr>` +
+  PLAN.map(p=>`<tr><td>${p.w}</td><td>${p.int.label}<br><span style="color:var(--mute)">@ ${fmt(p.int.pace)}</span></td><td>${p.tmp.label}<br><span style="color:var(--mute)">@ ${fmt(p.tmp.pace)}</span></td></tr>`).join("");
+
+
+/* ---------- RACES ---------- */
+const G = q => "https://www.google.com/search?q=" + encodeURIComponent(q + " marathon 2027 official site");
+const RACES = [
+ ["🇬🇧 UK", [
+  ["London","24–25 Apr",4,"hard","Ballot drawn: 1.33m applied for 100k places. Charity only.","https://www.londonmarathonevents.co.uk",0],
+  ["Manchester","18 Apr",4,"hard","Flat and fast. Public places sold out; charity only.","https://www.manchestermarathon.co.uk",1],
+  ["Brighton","4 Apr",4,"fast","Seaside, close to London. Charity places the main way in now.","https://www.londonmarathonevents.co.uk/brighton-marathon-weekend",0],
+  ["Newport","18 Apr",4,"check","Flat, quiet, good for a time.","https://newportwalesmarathon.co.uk/register-marathon/",0],
+  ["Shakespeare (Stratford)","25 Apr",4,"open","Mostly closed roads, two laps with a hill. £45.","https://www.runthrough.co.uk/event/shakespeare-marathon-half-marathon-april-2027",0],
+  ["Blackpool","25 Apr",4,"check","Flat, breezy seafront, no-frills fun.",null,0],
+  ["Belfast","2 May",5,"check","Big local crowd.",null,0],
+  ["Newcastle-Gateshead","2 May",5,"open","Three closed-road laps of the Tyne quayside. £41.","https://www.runthrough.co.uk/event/newcastle-gateshead-marathon-half-marathon-10k-may-2027",0],
+  ["Milton Keynes","3 May",5,"open","Fast, flat grid roads; finishes with a lap inside StadiumMK. Bank holiday Monday.",null,0],
+  ["Leeds (Rob Burrow)","9 May",5,"check","Emotional atmosphere; starts at Headingley.","https://www.runforall.com/events/marathon/leeds-marathon/",0],
+  ["Edinburgh","30 May",5,"fast","Finishes lower than it starts. Sells out every year. Best fit around a January trip.","https://www.edinburghmarathon.com",1],
+  ["Windermere","13 Jun",6,"open","A full lap of the lake through Hawkshead and Ambleside. 627 m of climbing. £73.50.","https://www.letsdothis.com/gb/e/windermere-marathon-2027-252664",0],
+  ["Loch Ness","26 Sep",9,"check","Point-to-point along the loch. Hilly.",null,0],
+  ["Chester","10 Oct",10,"open","Flat, fast, crosses into Wales. Entries open now.",null,1],
+  ["Yorkshire (York)","Oct",10,"check","Historic city, flat-ish.","https://www.runforall.com/events/marathon/yorkshire-marathon/",0],
+  ["Eryri / Snowdonia","Oct",10,"check","Brutal and beautiful. Not for a time.",null,0]]],
+ ["🇮🇪 Ireland", [
+  ["Cork","6 Jun",6,"hard","Flat and fast. First ever ballot closed in June 2026.","https://www.corkcity.ie/en/cork-city-marathon/",0],
+  ["Dublin","24 Oct",10,"hard","Huge crowds. Ballot closed in Nov; charity or transfer only.","https://irishlifedublinmarathon.ie",1]]],
+ ["🇪🇸 Spain", [
+  ["Seville","21 Feb",2,"check","Flat and fast.",null,0],
+  ["Barcelona","Mar",3,"check","",null,0],
+  ["Madrid","25 Apr",4,"check","Hilly.",null,0],
+  ["Bilbao","Oct",10,"check","Night marathon.",null,0],
+  ["San Sebastián","Nov",11,"check","Flat; food heaven.",null,1],
+  ["Valencia","Dec",12,"hard","The best in Spain. Ballot since 2026, expected to open late Dec.","https://www.valenciaciudaddelrunning.com/en/",1],
+  ["Málaga","Dec",12,"check","",null,0]]],
+ ["🇫🇷 France", [
+  ["Paris","4 Apr",4,"hard","50th edition. Lottery done; resale from 15 Dec.",null,0],
+  ["Médoc","4 Sep",9,"fast","Wine, châteaux, fancy dress. Theme: Conquering the World.","https://www.marathondumedoc.com/en",1],
+  ["Lyon","Oct",10,"check","",null,0],
+  ["Nice–Cannes","7 Nov",11,"check","Along the Riviera.",null,0]]],
+ ["🇵🇹 Portugal", [
+  ["Lisbon","9–10 Oct",10,"check","Start in Cascais, finish at Praça do Comércio. Rolling.",null,1],
+  ["Porto","Nov",11,"check","Along the river.",null,0]]],
+ ["🇮🇹 Italy", [
+  ["Rome","Mar",3,"check","",null,0],
+  ["Milan","Apr",4,"check","",null,0],
+  ["Venice","Oct",10,"check","Finishes over the lagoon.",null,0],
+  ["Florence","Late Nov",11,"fast","No lottery, but sells out months ahead.","https://www.firenzemarathon.it/en/home-en/",1]]],
+ ["🇱🇻 Latvia", [
+  ["Riga","16 May",5,"open","Gold Label race, new fast course for 2027, 7:35am start. Cheap city break.","https://rimirigamarathon.com/en/",1]]],
+ ["🇱🇺 Luxembourg", [
+  ["Luxembourg Night Marathon","8 May",5,"fast","Starts 7pm, runs into the night. Hilly: not one for a time.",null,1]]],
+ ["🇳🇱🇧🇪 Netherlands & Belgium", [
+  ["Rotterdam","11 Apr",4,"check","Very flat.",null,0],
+  ["Antwerp","Apr",4,"check","",null,0],
+  ["Eindhoven","Oct",10,"check","",null,0],
+  ["Brussels","Oct",10,"check","Hilly.",null,0],
+  ["Amsterdam","31 Oct",10,"open","✓ YOU'RE IN. Flat, Olympic Stadium finish.","https://www.tcsamsterdammarathon.eu/registration",1]]],
+ ["🇩🇰🇸🇪🇮🇸 Scandinavia & Iceland", [
+  ["Copenhagen","9 May",5,"hard","Lottery: 81k applied for 35k places. Closed.","https://copenhagenmarathon.dk/en/",1],
+  ["Stockholm","29 May",5,"fast","Finishes in the 1912 Olympic stadium. Midday start, can be warm. Tour operators sell guaranteed entry with a hotel.","https://stockholmmarathon.se/",1],
+  ["Tromsø Midnight Sun","19 Jun",6,"check","Starts 8:30pm in full daylight inside the Arctic Circle. Crosses the bridge twice.",null,1],
+  ["Reykjavik","21 Aug",8,"check","A genuine summer marathon, cool weather.",null,1],
+  ["Helsinki","Aug",8,"check","",null,0],
+  ["Oslo","Sep",9,"check","",null,0]]]
+];
+const ENT = {open:"Open", fast:"Sells out fast", hard:"Ballot / sold out", check:"Not checked"};
+let raceFilter = "mj";
+function renderRaces(){
+  let h = "";
+  RACES.forEach(([country, list]) => {
+    const rows = list.filter(r => raceFilter==="all" || (raceFilter==="h2" ? r[2] >= 7 : (r[2] >= 5 && r[2] <= 6)));
+    if (!rows.length) return;
+    h += `<div class="country">${country}</div>`;
+    rows.forEach(([n, date, mo, e, note, url, star]) => {
+      const href = url || G(n);
+      const [d1, d2] = date.includes(" ") && /^\d/.test(date) ? [date.split(" ")[0], date.split(" ").slice(1).join(" ")] : ["", date];
+      h += `<a class="race" href="${href}" target="_blank" rel="noopener">
+        <div class="mo">${d1 ? `<b>${d1}</b>${d2}` : `<b style="font-size:13px">${d2}</b>`}</div>
+        <div class="i"><b>${n}</b>${star ? ' <span class="star" style="display:inline">★</span>' : ""}${note ? `<span>${note}</span>` : ""}${url ? "" : `<span style="color:var(--dim)">Link: web search</span>`}</div>
+        <div class="ent ${e}">${ENT[e]}</div><div class="go">›</div></a>`;
+    });
+  });
+  $("raceList").innerHTML = h;
+}
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => {
+  raceFilter = c.dataset.f;
+  document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x===c));
+  renderRaces();
+});
+
+/* ---------- BLOCKS ---------- */
+const TODAY0 = (() => { const d = new Date(); d.setHours(0,0,0,0); return d; })();
+const done5k = () => !!store["7-tmp"]?.done || TODAY0 > RACE_DATE;
+const EASY_START = new Date(2026, 11, 21);
+const ER = (km, lo, hi, t, d) => ({km, lo, hi, t, d});
+const TRAVEL = " Travelling? One run is fine some weeks. Don't make it up later.";
+const EASY = [
+  {w:1, start:new Date(2026,11,21), dates:"21–27 Dec", focus:"Recovery after the race. Both runs easy. Enjoy Christmas.", runs:[
+    ER(5,330,350,"Recovery jog","5 km very easy. Your legs will still be tired from Saturday."),
+    ER(6,320,340,"Easy run","6 km, conversational. No strides yet.")]},
+  {w:2, start:new Date(2026,11,28), dates:"28 Dec–3 Jan", focus:"Back to normal. One run gets a little speed in it.", runs:[
+    ER(8,315,335,"Easy run","8 km, conversational."),
+    ER(6,315,335,"Easy + strides","6 km easy, then 6 × 20 s strides: quick but relaxed, walk back between. Log the easy part's pace.")]},
+  {w:3, start:new Date(2027,0,4), dates:"4–10 Jan", focus:"Keep it ticking." + TRAVEL, runs:[
+    ER(8,315,335,"Easy run","8 km, conversational."),
+    ER(7,295,315,"Fartlek","7 km: 2 km easy, then 6 × 1 min at about 4:00/km with 1 min easy jog, then easy to finish. Log the whole run's average.")]},
+  {w:4, start:new Date(2027,0,11), dates:"11–17 Jan", focus:"Keep it ticking." + TRAVEL, runs:[
+    ER(9,315,335,"Easy run","9 km, conversational."),
+    ER(6,315,335,"Easy + strides","6 km easy, then 6 × 20 s strides. Log the easy part's pace.")]},
+  {w:5, start:new Date(2027,0,18), dates:"18–24 Jan", focus:"Keep it ticking." + TRAVEL, runs:[
+    ER(9,315,335,"Easy run","9 km, conversational."),
+    ER(7,290,310,"Fartlek","7 km: 2 km easy, then 8 × 1 min at about 4:00/km with 1 min easy jog, then easy to finish. Log the whole run's average.")]},
+  {w:6, start:new Date(2027,0,25), dates:"25–31 Jan", focus:"Last week before the next block. Wake the legs up.", runs:[
+    ER(8,315,335,"Easy run","8 km, conversational."),
+    ER(7,285,305,"Steady primer","7 km: 2 km easy, 3 × 5 min at 4:15/km with 2 min jog, easy to finish. Log the whole run's average.")]}
+];
+function judgeE(r, L){
+  const pv = parsePace(L?.pace); if (!pv) return null;
+  const short = L.km && +L.km < r.km * 0.9 ? " Short on distance, too." : "";
+  if (pv > r.hi + 5) return {c:"bad", t:"Too slow: that's the drift. Pick it up next time." + short};
+  if (pv > r.hi) return {c:"warn", t:"Just over the range. Fine, but watch the drift." + short};
+  if (pv < r.lo - 10) return {c:"warn", t:"Too fast for this run. Easy means easy." + short};
+  return {c: short ? "warn" : "ok", t:"On target." + short, hit: !short};
+}
+const easyAll = () => EASY.flatMap(p => p.runs.map((r,i) => ({p, r, i, id:"e"+p.w+"-"+(i+1)})));
+const easyWeekNow = () => { let c = EASY[0]; EASY.forEach(p => { if (p.start <= TODAY0) c = p; }); return c; };
+const nextEasy = () => { const wk = easyWeekNow().w; return easyAll().find(x => x.p.w >= wk && !store[x.id]?.done); };
+let blk = (store["7-tmp"]?.done || TODAY0 >= new Date(2026,11,22)) ? "easy" : "5k";
+let ecur = easyWeekNow().w;
+
+function renderBlocks(){
+  const el = $("blocks");
+  const B = [["5k","Sub-20 5K", done5k() ? "✓ done" : "Nov–Dec"], ["easy","Easy block","Dec–Jan"]];
+  el.innerHTML = B.map(([id,n,s]) => `<button class="bk ${blk===id?"on":""}" data-blk="${id}">${n}<small>${s}</small></button>`).join("");
+  el.querySelectorAll(".bk").forEach(b => b.onclick = () => { blk = b.dataset.blk; renderBlocks(); go(tab); });
+}
+
+function renderToday(){ blk === "easy" ? renderTodayEasy() : renderToday5k(); }
+function renderPlan(){ blk === "easy" ? renderPlanEasy() : renderPlan5k(); }
+
+function renderTodayEasy(){
+  const all = easyAll(), done = all.filter(x => store[x.id]?.done);
+  const wk = easyWeekNow();
+  $("hi").textContent = "Keep it ticking.";
+  $("hiSub").textContent = "Easy block · two runs a week with a distance and pace to hit. Fitness on hold, not lost.";
+  $("pill").textContent = "Easy · Week " + wk.w;
+  $("ringN").textContent = done.length;
+  $("ringD").textContent = "of " + all.length + " runs";
+  $("arc").setAttribute("stroke-dashoffset", 289 * (1 - done.length/all.length));
+  $("goalB").textContent = "2 runs";
+  $("goalK").innerHTML = "a week · easy <strong>5:15–5:35</strong>";
+  $("weeksLeft").textContent = TODAY0 < EASY_START ? "Starts Mon 21 Dec" : TODAY0 > new Date(2027,0,31) ? "Block finished" : `Week ${wk.w} of 6 · ends 31 Jan`;
+  const n = nextEasy();
+  if (n){
+    $("next").innerHTML = `<div class="l">Up next · Week ${n.p.w} · Run ${n.i+1}</div><h3>${n.r.t}: ${n.r.km} km @ ${fmt(n.r.lo)}–${fmt(n.r.hi)}</h3><div class="m">${n.r.d}</div><div class="go"><span>Open week</span><i>→</i></div>`;
+    $("next").onclick = () => { ecur = n.p.w; go("plan"); };
+  } else {
+    $("next").innerHTML = `<div class="l">Done</div><h3>Easy block complete.</h3><div class="m">Ready for the next block.</div>`;
+    $("next").onclick = null;
+  }
+  const kms = done.reduce((a,x) => a + (+store[x.id]?.km || 0), 0);
+  const hits = all.filter(x => judgeE(x.r, store[x.id])?.hit).length;
+  $("stKm").textContent = done.length; $("stL1").textContent = "runs done";
+  $("stHit").textContent = kms ? kms.toFixed(1) : "–"; $("stL2").textContent = "km run";
+  $("stBest").textContent = hits; $("stL3").textContent = "on target";
+}
+
+function renderPlanEasy(){
+  const el = $("weeks");
+  el.innerHTML = EASY.map(p => `<div class="wk ${p.w===ecur?"on":""}" data-ew="${p.w}"><small>Wk</small><b>${p.w}</b><div class="d">${p.runs.map((_,i)=>`<i class="${store["e"+p.w+"-"+(i+1)]?.done?"y":""}"></i>`).join("")}</div></div>`).join("");
+  el.querySelectorAll(".wk").forEach(b => b.onclick = () => { ecur = +b.dataset.ew; renderPlanEasy(); });
+  const on = el.querySelector(".on"); if (on) el.scrollLeft = on.offsetLeft - el.clientWidth/2 + on.clientWidth/2;
+  const p = EASY.find(x => x.w === ecur);
+  $("phase").innerHTML = `<b>Easy block · Week ${p.w} · ${p.dates}.</b> ${p.focus}`;
+  $("sessions").innerHTML = p.runs.map((r,i) => {
+    const id = "e"+p.w+"-"+(i+1), L = store[id] || {};
+    return `<div class="card"><span class="tag">Run ${i+1}</span><h2>${r.t}</h2><div class="pace">${r.km} km @ ${fmt(r.lo)}–${fmt(r.hi)} /km</div><p class="why" style="margin-top:8px">${r.d}</p>
+      <div class="log"><div class="field"><label>Distance (km)</label><input inputmode="decimal" placeholder="${r.km}" data-eid="${id}" data-ef="km" value="${L.km||""}"></div>
+      <div class="field"><label>Avg pace</label><input inputmode="decimal" placeholder="${fmt(r.lo+10)}" data-eid="${id}" data-ef="pace" value="${L.pace||""}"></div>
+      <div class="verdict" id="ev-${id}"></div>
+      <button class="done ${L.done?"yes":""}" data-edone="${id}">${L.done ? "✓ Done" : "Mark done"}</button></div></div>`;
+  }).join("");
+  p.runs.forEach((r,i) => paintEV("e"+p.w+"-"+(i+1), r));
+}
+
+function renderPastBlocks(){
+  const s5 = allSessions(), d5 = s5.filter(x => store[x.id]?.done).length;
+  const rp = parsePace(store["7-tmp"]?.pace);
+  const ea = easyAll(), de = ea.filter(x => store[x.id]?.done).length;
+  const eState = TODAY0 < EASY_START ? "Starts 21 Dec" : TODAY0 > new Date(2027,0,31) ? "Complete" : "In progress";
+  $("pastBlocks").innerHTML =
+    `<div class="pastb" data-pb="easy"><div class="ic" style="background:var(--teal);color:var(--lime-ink)">EZ</div><div class="i"><b>Easy block</b><span>21 Dec – 31 Jan · ${eState}</span></div><div class="r">${de}/${ea.length}<small>runs</small></div></div>` +
+    `<div class="pastb" data-pb="5k"><div class="ic" style="background:${done5k()?"var(--lime)":"var(--s3)"};color:${done5k()?"var(--lime-ink)":"var(--text)"}">5K</div><div class="i"><b>Sub-20 5K</b><span>16 Nov – 19 Dec · ${done5k() ? "Complete · archived below" : "In progress"} · ${d5}/${s5.length} sessions</span></div><div class="r">${rp ? fmt(rp*5) : "–"}<small>race</small></div></div>`;
+  $("pastBlocks").querySelectorAll(".pastb").forEach(c => c.onclick = () => { blk = c.dataset.pb; renderBlocks(); go("today"); });
+  $("p5head").textContent = done5k() ? "Sub-20 5K block · archived" : "Sub-20 5K block";
+}
+
+function paintEV(id, r){
+  const el = $("ev-"+id); if (!el) return;
+  const j = judgeE(r, store[id]);
+  el.className = "verdict " + (j ? j.c : ""); el.textContent = j ? j.t : "";
+}
+document.addEventListener("input", e => {
+  const id = e.target.dataset?.eid; if (!id) return;
+  (store[id] ||= {})[e.target.dataset.ef] = e.target.value; save();
+  const x = easyAll().find(y => y.id === id); if (x) paintEV(id, x.r);
+});
+document.addEventListener("click", e => {
+  const d = e.target.closest("[data-edone]"); if (!d) return;
+  const id = d.dataset.edone; (store[id] ||= {}).done = !store[id].done; save(); renderPlanEasy();
+});
+
+/* ---------- NAV ---------- */
+function go(t){
+  tab = t;
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id==="s-"+t));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab===t));
+  $("blocks").style.display = (t==="today" || t==="plan") ? "" : "none";
+  if (t==="today") renderToday();
+  if (t==="plan") renderPlan();
+  if (t==="log") renderLog();
+  if (t==="races") renderRaces();
+  try { window.scrollTo(0,0); } catch(e){}
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.tab));
+
+document.addEventListener("input", e => {
+  const id = e.target.dataset.id; if (!id || e.target.tagName!=="INPUT") return;
+  (store[id] ||= {}).pace = e.target.value; save(); paintVerdict(id);
+});
+document.addEventListener("click", e => {
+  const r = e.target.closest("[data-rpe]");
+  if (r){ const id = r.dataset.id; (store[id] ||= {}).rpe = +r.dataset.rpe; save();
+    r.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b===r)); paintVerdict(id); return; }
+  const d = e.target.closest("[data-done]");
+  if (d){ const id = d.dataset.done; (store[id] ||= {}).done = !store[id].done; save(); renderPlan(); }
+});
+
+/* ---------- DATA ---------- */
+$("expBtn").onclick = async () => {
+  const txt = JSON.stringify(store);
+  const box = $("dataBox"); box.style.display = "block"; box.value = txt; $("impGo").style.display = "none";
+  try { await navigator.clipboard.writeText(txt); $("dataMsg").className = "verdict ok"; $("dataMsg").textContent = "Copied. Paste it into Notes or an email to keep a backup."; }
+  catch(e){ box.select(); $("dataMsg").className = "verdict warn"; $("dataMsg").textContent = "Select all and copy the text above."; }
+};
+$("impBtn").onclick = () => { const box = $("dataBox"); box.style.display = "block"; box.value = ""; box.placeholder = "Paste your exported data here"; $("impGo").style.display = "block"; $("dataMsg").textContent = ""; };
+$("impGo").onclick = () => {
+  try { const d = JSON.parse($("dataBox").value); if (typeof d !== "object" || !d) throw 0;
+    Object.assign(store, d); save(); $("dataMsg").className = "verdict ok"; $("dataMsg").textContent = "Loaded. Your logs are back."; renderBlocks(); }
+  catch(e){ $("dataMsg").className = "verdict bad"; $("dataMsg").textContent = "That doesn't look like brunna data."; }
+};
+
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{})); }
+
+renderBlocks();
+renderToday();
+</script>
+</body>
+</html>
